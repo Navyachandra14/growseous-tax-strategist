@@ -19,6 +19,13 @@ A private, 100% client-side tax optimization console modeled on how a top 1% Ind
 
 This entire application ships as a single self-contained `index.html` file with zero external scripts, zero analytics, and zero backend calls. All state stays in the visitor's browser via `localStorage`.
 
+## Launch Promo Media
+
+- **Landscape (`16:9`, 1920×1080, 22s):** [`promo/growseous-woop-tax-strategist-landscape.mp4`](promo/growseous-woop-tax-strategist-landscape.mp4) ([poster](promo/growseous-woop-tax-strategist-landscape.jpg))
+- **Vertical (`9:16`, 1080×1920, 22s, Reels/Shorts safe-zone verified):** [`promo/growseous-woop-tax-strategist-vertical.mp4`](promo/growseous-woop-tax-strategist-vertical.mp4) ([poster](promo/growseous-woop-tax-strategist-vertical.jpg))
+- **Social Brag Copy (LinkedIn / X / Reels / WhatsApp):** [`promo/brag-posts.md`](promo/brag-posts.md)
+- **Storyboard & Beat Sheet:** [`promo/brag-plan.md`](promo/brag-plan.md)
+
 ## Deploying Under `growseous.com`
 
 - **Subpath (`growseous.com/tax-strategist`):** Drop `index.html` directly into your site's `tax-strategist/` directory.
