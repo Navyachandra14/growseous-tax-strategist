@@ -234,5 +234,11 @@ const bad = computeFullTax(baseSal({ grossSalary: -50000, basicDA: 99999999, sec
 checkBool('No NaN or negative tax on bad input', Number.isFinite(bad.bestTax) && bad.bestTax >= 0);
 checkBool('Validation flags negative salary error', bad.validation.errors.length >= 1);
 
+// 16. Audit regression checks (bizCashPct warning & Employer NPS rupee symbol)
+const cashWarn = computeFullTax(baseSal({ profile: 'business', grossReceipts: 5500000, profession: 'software', bizMode: '44ada', bizCashPct: 10 }));
+checkBool('Validation warns on 55L + 10% cash receipts', cashWarn.validation.warnings.some(w => w.message.includes('10% cash')), JSON.stringify(cashWarn.validation.warnings));
+const npsCopy = computeWithSimulations(sal18).opportunities.find(o => o.id === 'corp_nps');
+checkBool('Employer NPS summary includes ₹ symbol', Boolean(npsCopy && npsCopy.summary.includes('₹1,00,800')), npsCopy ? npsCopy.summary : 'missing');
+
 console.log(`\n========================================\nTESTS PASSED: ${passed} | FAILED: ${failed}\nConfig version: ${TAX_CONFIG.version}\n========================================`);
 if (failed > 0) process.exit(1);

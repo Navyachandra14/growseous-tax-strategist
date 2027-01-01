@@ -145,6 +145,7 @@
     grossSalary: 1200000,
     bonusIncome: 0,
     basicDA: 480000,
+    basicDACustom: false,
     employerType: 'private',
     employerEPF: 0,
     employerSuperannuation: 0,
@@ -178,7 +179,7 @@
     bizCashPct: 0,
     exp: { software: 0, internet: 0, homeOffice: 0, laptop: 0, travel: 0, subcontractors: 0, books: 0 },
     simulatedIds: [],
-    woop: { wish: '', outcome: '', obstacles: [] },
+    woop: { wish: '', outcome: '', obstacles: [], customRules: ['', '', ''] },
     checkedDocs: {}
   };
 
@@ -248,10 +249,14 @@
     if (!raw || typeof raw !== 'object') return base;
     const merged = { ...base, ...raw };
     merged.exp = { ...base.exp, ...(raw.exp && typeof raw.exp === 'object' ? raw.exp : {}) };
+    merged.basicDACustom = Boolean(raw.basicDACustom);
     merged.woop = {
       wish: typeof raw.woop?.wish === 'string' ? raw.woop.wish : '',
       outcome: typeof raw.woop?.outcome === 'string' ? raw.woop.outcome : '',
-      obstacles: Array.isArray(raw.woop?.obstacles) ? raw.woop.obstacles : []
+      obstacles: Array.isArray(raw.woop?.obstacles) ? raw.woop.obstacles : [],
+      customRules: Array.isArray(raw.woop?.customRules)
+        ? [0, 1, 2].map(i => typeof raw.woop.customRules[i] === 'string' ? raw.woop.customRules[i] : '')
+        : ['', '', '']
     };
     merged.checkedDocs = raw.checkedDocs && typeof raw.checkedDocs === 'object' ? raw.checkedDocs : {};
     merged.simulatedIds = Array.isArray(raw.simulatedIds) ? raw.simulatedIds : [];
@@ -446,6 +451,29 @@
       bf.textContent = `Presumptive mode disabled: ${cur.forcedActualReason} Calculated using Actual Expenses instead.`;
     } else {
       bf.classList.add('hidden');
+    }
+
+    // Transparent notice in Quick Mode if Detailed Mode fields are non-zero
+    const qdn = document.getElementById('quickDetailNotice');
+    if (qdn && state.mode === 'quick') {
+      const extras = [];
+      if (state.basicDACustom) extras.push('Custom Basic+DA');
+      if (state.hraReceived > 0 || state.rentPaid > 0) extras.push('HRA/Rent');
+      if (state.employerNPS > 0 || state.sec124_3 > 0) extras.push('NPS');
+      if (state.homeLoanSelf > 0 || state.homeLoanLetOut !== 0) extras.push('Home Loan');
+      if (state.sec126Parents > 0 || state.preventiveCheckup > 0) extras.push('Parents Sec 126');
+      if (state.bonusIncome > 0 || state.profTax > 0) extras.push('Bonus/Prof Tax');
+      if (cur.totalBizExp > 0) extras.push('Business Expenses');
+      if (cur.otherIncomeTotal > 0 || cur.stcg196 > 0 || cur.ltcg198 > 0) extras.push('Other Income/Gains');
+      if (state.eduLoan80E > 0 || state.donations80G > 0 || state.depDisability !== 'none' || state.selfDisability !== 'none') extras.push('Other Deductions');
+      if (extras.length > 0) {
+        qdn.classList.remove('hidden');
+        qdn.innerHTML = `<span><strong>Included from Detailed Mode:</strong> ${esc(extras.join(', '))}. Switch to Detailed Mode to review or edit them.</span>`;
+      } else {
+        qdn.classList.add('hidden');
+      }
+    } else if (qdn) {
+      qdn.classList.add('hidden');
     }
 
     // Inline validation messages
@@ -724,45 +752,51 @@
     const dates = E.getUpcomingTaxDates(state.fy);
     const obs = new Set(state.woop.obstacles || []);
     const selectedOps = res.opportunities.filter(o => res.activeSimIds.includes(o.id));
+    const custom = Array.isArray(state.woop.customRules) ? state.woop.customRules : [];
     const rules = [];
 
     if (selectedOps.length > 0) {
       const first = selectedOps[0];
+      const impactText = first.savings > 0
+        ? `estimated tax reduction: ${inr(first.savings)}`
+        : 'check eligibility & impact';
       rules.push({
         kind: 'Personal Reminder',
         date: dates.personalMonthlyDate,
-        text: `If my monthly review arrives on ${dates.personalMonthlyDate}, then I will review eligibility and steps for "${first.title}" (estimated change: ${first.savings > 0 ? '-' + inr(first.savings) : '₹0'}).`
+        text: custom[0] || `If my monthly review arrives on ${dates.personalMonthlyDate}, then I will review eligibility and steps for "${first.title}" (${impactText}).`
       });
     } else {
       rules.push({
         kind: 'Personal Reminder',
         date: dates.personalReminderSoon,
-        text: `If I have 15 minutes on ${dates.personalReminderSoon}, then I will reconcile my current inputs against my payslips or receipts for ${state.fy}.`
+        text: custom[0] || `If I have 15 minutes on ${dates.personalReminderSoon}, then I will reconcile my current inputs against my payslips or receipts for ${state.fy}.`
       });
     }
 
     rules.push({
       kind: 'Personal Reminder',
       date: dates.personalReminderSoon,
-      text: obs.has('docs') || obs.has('organising')
+      text: custom[1] || (obs.has('docs') || obs.has('organising')
         ? `If I receive a new rent, insurance, or investment receipt, then I will save it into one FY ${state.fy} folder the same day.`
-        : `If I switch regimes or test a new option, then I will export a JSON backup and verify supporting records before filing.`
+        : `If I switch regimes or test a new option, then I will export a JSON backup and verify supporting records before filing.`)
     });
 
     rules.push({
       kind: 'Statutory Date',
       date: dates.nextStatutoryDate,
-      text: `${dates.nextStatutoryLabel}: If my estimated tax liability after TDS exceeds ₹10,000, then I will check whether Advance Tax applies before ${dates.nextStatutoryDate}.`
+      text: custom[2] || `${dates.nextStatutoryLabel}: If my estimated tax liability after TDS exceeds ₹10,000, then I will check whether Advance Tax applies before ${dates.nextStatutoryDate}.`
     });
     return rules;
   }
 
   function renderWOOP(res) {
     const rules = buildActionRules(res);
-    document.getElementById('woopRulesWrap').innerHTML = rules.map(r => `
+    const wrap = document.getElementById('woopRulesWrap');
+    if (document.activeElement && wrap.contains(document.activeElement)) return;
+    wrap.innerHTML = rules.map((r, idx) => `
       <div class="rule-card">
         <span class="rule-kind ${r.kind === 'Statutory Date' ? 'statutory' : ''}">${esc(r.kind)} · ${esc(r.date)}</span>
-        <p style="margin:0;font-size:13px;line-height:1.45;color:var(--text-2);">${esc(r.text)}</p>
+        <textarea class="rule-edit" data-rule-idx="${idx}" aria-label="Edit action rule ${idx + 1}">${esc(r.text)}</textarea>
       </div>
     `).join('');
   }
@@ -899,6 +933,16 @@
   /* ============================================================================
    * EVENTS
    * ============================================================================ */
+  function updateThemeIcon() {
+    const btn = document.getElementById('btnTheme');
+    const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+    btn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.setAttribute('title', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    btn.innerHTML = isDark
+      ? '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>'
+      : '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+  }
+
   function initTheme() {
     try {
       const saved = localStorage.getItem(THEME_KEY);
@@ -908,6 +952,7 @@
         document.documentElement.setAttribute('data-theme', 'dark');
       }
     } catch (e) {}
+    updateThemeIcon();
   }
 
   function initEvents() {
@@ -915,7 +960,18 @@
     document.getElementById('btnTheme').addEventListener('click', () => {
       const cur = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', cur);
+      updateThemeIcon();
       try { localStorage.setItem(THEME_KEY, cur); } catch (e) {}
+    });
+
+    // Editable WOOP rules
+    document.getElementById('woopRulesWrap').addEventListener('input', (e) => {
+      const idx = e.target.dataset?.ruleIdx;
+      if (idx === undefined) return;
+      if (!Array.isArray(state.woop.customRules)) state.woop.customRules = ['', '', ''];
+      state.woop.customRules[Number(idx)] = e.target.value;
+      savePersonalState();
+      if (lastResult) renderReport(lastResult);
     });
 
     // Beta banner dismiss
@@ -953,6 +1009,7 @@
     // Quick Basic % buttons
     const setBasicPct = (pct) => {
       state.basicDA = Math.round(((state.grossSalary || 0) + (state.bonusIncome || 0)) * pct);
+      state.basicDACustom = true;
       syncFormFromState(); onStateChanged();
     };
     document.getElementById('btnBasic40').addEventListener('click', () => setBasicPct(0.4));
@@ -962,7 +1019,7 @@
     document.getElementById('grossSalaryRange').addEventListener('input', (e) => {
       const v = Number(e.target.value);
       state.grossSalary = v;
-      if (state.mode === 'quick') state.basicDA = Math.round(v * 0.4);
+      if (state.mode === 'quick' && !state.basicDACustom) state.basicDA = Math.round((v + (state.bonusIncome || 0)) * 0.4);
       updateSliderFill(e.target);
       document.getElementById('grossSalaryNum').value = fmtPlainIndian(v);
       onStateChanged(true);
@@ -982,7 +1039,10 @@
         const k = inp.dataset.key;
         const val = parseMoney(inp.value, allowNeg);
         state[k] = val;
-        if (k === 'grossSalary' && state.mode === 'quick') state.basicDA = Math.round(val * 0.4);
+        if (k === 'basicDA') state.basicDACustom = true;
+        if (k === 'grossSalary' && state.mode === 'quick' && !state.basicDACustom) {
+          state.basicDA = Math.round((val + (state.bonusIncome || 0)) * 0.4);
+        }
         if (k === 'grossSalary') {
           const r = document.getElementById('grossSalaryRange');
           r.value = Math.min(Number(r.max), Math.max(0, val)); updateSliderFill(r);
@@ -1192,7 +1252,7 @@
     document.getElementById('btnCopySummary').addEventListener('click', () => copyText(buildSummaryText(), 'Summary copied'));
     document.getElementById('btnPrintReport').addEventListener('click', () => window.print());
     document.getElementById('btnDownloadCSV').addEventListener('click', () => {
-      const cur = lastResult.current;
+      const { current: cur, selected: sel, selectedTaxDelta, potentialAdditionalSavings } = lastResult;
       const rows = [
         ['Metric', 'New Regime', 'Old Regime'],
         ['Gross/Combined Income', cur.netEconomicIncome, cur.netEconomicIncome],
@@ -1202,7 +1262,14 @@
         ['Rebate / Relief', cur.newRes.rebate, cur.oldRes.rebate],
         ['Surcharge', cur.newRes.surcharge, cur.oldRes.surcharge],
         ['Cess (4%)', cur.newRes.cess, cur.oldRes.cess],
-        ['Total Tax (Sec 516 rounded)', cur.newRes.total, cur.oldRes.total]
+        ['Total Tax (Sec 516 rounded)', cur.newRes.total, cur.oldRes.total],
+        ['', '', ''],
+        ['Summary', 'Value', 'Notes'],
+        ['Lower-Tax Regime (Current)', cur.winner === 'tie' ? 'Equal' : cur.winner, `FY ${state.fy}`],
+        ['Effective Tax Rate (%)', cur.effectiveRate.toFixed(1), 'Current lower estimate'],
+        ['Old Regime Break-Even Deductions', cur.breakEvenDed, cur.breakEvenStatus],
+        ['Selected Scenario Tax', sel.bestTax, `Delta: ${selectedTaxDelta >= 0 ? '-' + selectedTaxDelta : '+' + Math.abs(selectedTaxDelta)}`],
+        ['Potential Additional Savings', potentialAdditionalSavings, 'Excludes speculative Explore options']
       ];
       downloadFile('growseous-tax-report-fy2627.csv', rows.map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n'), 'text/csv');
       toast('CSV report downloaded');

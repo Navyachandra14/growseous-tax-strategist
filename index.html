@@ -256,8 +256,9 @@
           </div>
 
           <div class="note info" id="quickAssumptionsNote">
-            <span><strong>Quick Mode assumptions:</strong> Basic + DA assumed at 40% of salary if not edited in Detailed Mode; standard deduction applied automatically (₹75k New / ₹50k Old, salaried only); other deductions default to ₹0. Switch to <strong>Detailed Mode</strong> for HRA, NPS, home loans, business expenses, and additional income.</span>
+            <span><strong>Quick Mode assumptions:</strong> Basic + DA defaults to 40% of salary unless customized in Detailed Mode; standard deduction applies automatically (₹75k New / ₹50k Old, salaried only); other deductions start at ₹0. Switch to <strong>Detailed Mode</strong> for HRA, NPS, home loans, business expenses, and additional income.</span>
           </div>
+          <div class="note warn hidden" id="quickDetailNotice"></div>
         </div>
 
         <!-- DETAILED MODE PROGRESSIVE SECTIONS -->
@@ -274,8 +275,8 @@
                 <div class="field">
                   <div class="field-top">
                     <label class="field-label" for="basicDANum">Basic + DA</label>
-                    <span class="mini-btn" id="btnBasic40" role="button" tabindex="0">40%</span>
-                    <span class="mini-btn" id="btnBasic50" role="button" tabindex="0">50%</span>
+                    <button type="button" class="mini-btn" id="btnBasic40">40%</button>
+                    <button type="button" class="mini-btn" id="btnBasic50">50%</button>
                   </div>
                   <div class="input-wrap"><span class="input-prefix">₹</span><input type="text" inputmode="numeric" class="num-input money-input" id="basicDANum" data-key="basicDA"></div>
                 </div>
@@ -723,7 +724,7 @@
           </div>
           <div class="report-block">
             <h3 class="report-h">Regime Comparison</h3>
-            <table class="report-table">
+            <table class="report-table compare">
               <thead><tr><th>Item</th><th>New Regime (Sec 202)</th><th>Old Regime</th></tr></thead>
               <tbody id="repCompareBody"></tbody>
             </table>

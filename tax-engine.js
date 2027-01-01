@@ -400,20 +400,21 @@
     }
     if (hasBiz) {
       const prof = getProfessionInfo(input.profession || 'not_sure');
-      const digital = input.bizDigital !== false;
+      const cashPct = Math.max(0, Math.min(100, safeNum(input.bizCashPct, input.bizDigital === false ? 10 : 0)));
+      const digital = cashPct <= 5;
       const limit44ADA = digital ? 7500000 : 5000000;
       const limit44AD = digital ? 30000000 : 20000000;
       if (input.bizMode === '44ada') {
         if (prof.category === 'business') {
           warnings.push({ field: 'bizMode', message: `${prof.label} is generally a business (not a Sec 62(4) specified profession). Presumptive 44ADA is disabled; using Actual Expenses.` });
         } else if (grossReceipts > limit44ADA) {
-          warnings.push({ field: 'grossReceipts', message: `Gross receipts exceed the ${digital ? '₹75L' : '₹50L'} Sec 58 (44ADA) limit. Presumptive 50% disabled; using Actual Expenses.` });
+          warnings.push({ field: 'grossReceipts', message: `Gross receipts exceed the ${digital ? '₹75L' : '₹50L'} Sec 58 (44ADA) limit (${cashPct}% cash receipts). Presumptive 50% disabled; using Actual Expenses.` });
         }
       } else if (input.bizMode === '44ad') {
         if (prof.category === 'specified_profession') {
           warnings.push({ field: 'bizMode', message: `${prof.label} is a specified profession (Sec 62(4)) — not eligible for 44AD (6%/8%). Using Actual Expenses.` });
         } else if (grossReceipts > limit44AD) {
-          warnings.push({ field: 'grossReceipts', message: `Turnover exceeds the ${digital ? '₹3Cr' : '₹2Cr'} Sec 58 (44AD) limit. Using Actual Expenses.` });
+          warnings.push({ field: 'grossReceipts', message: `Turnover exceeds the ${digital ? '₹3Cr' : '₹2Cr'} Sec 58 (44AD) limit (${cashPct}% cash receipts). Using Actual Expenses.` });
         }
       }
     }
@@ -707,7 +708,7 @@
             status: 'conditional',
             category: 'Employer NPS Benefits',
             title: 'Employer NPS Contribution (Sec 124(2) / old 80CCD(2))',
-            summary: `If your employer supports Corporate NPS, reallocating ${extraNPS.toLocaleString('en-IN')}/yr of existing salary into Tier-I NPS could lower taxable income under both regimes.`,
+            summary: `If your employer supports Corporate NPS, reallocating ₹${extraNPS.toLocaleString('en-IN')}/yr of existing salary into Tier-I NPS could lower taxable income under both regimes.`,
             requiredAnnualContribution: extraNPS,
             requiredMonthlyContribution: monthlyContrib,
             cashFlowNote: `Take-home pay decreases by ~₹${monthlyTakeHomeImpact.toLocaleString('en-IN')}/mo because funds move into retirement lock-in (not free cash).`,

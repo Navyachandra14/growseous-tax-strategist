@@ -531,6 +531,13 @@ input[type="range"]::-moz-range-thumb {
   background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--emerald);
   border-radius: var(--radius-sm); padding: 12px; display: flex; flex-direction: column; gap: 6px;
 }
+.rule-edit {
+  width: 100%; font-family: inherit; font-size: 13px; line-height: 1.45; color: var(--text-2);
+  background: transparent; border: 1px solid transparent; border-radius: 6px; padding: 4px 6px;
+  margin: -4px -6px; resize: vertical; min-height: 76px; transition: all var(--t);
+}
+.rule-edit:hover { border-color: var(--border); background: var(--surface-2); }
+.rule-edit:focus { outline: none; border-color: var(--indigo); background: var(--surface); box-shadow: 0 0 0 2px var(--indigo-soft); }
 .rule-kind { font-size: 10.5px; font-weight: 750; text-transform: uppercase; letter-spacing: 0.06em; color: var(--indigo); }
 .rule-kind.statutory { color: var(--amber-text); }
 
@@ -554,6 +561,7 @@ input[type="range"]::-moz-range-thumb {
 .report-table th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-subtle); padding: 8px; background: var(--surface-2); border-bottom: 1px solid var(--border); }
 .report-table td { padding: 9px 8px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .report-table th:last-child, .report-table td:last-child { text-align: right; white-space: nowrap; }
+.report-table.compare th:nth-child(2), .report-table.compare td:nth-child(2) { text-align: right; white-space: nowrap; }
 .report-foot { padding: 14px 26px; background: var(--surface-2); border-top: 1px solid var(--border); font-size: 11.5px; color: var(--text-subtle); line-height: 1.5; }
 
 /* Footer */
@@ -587,14 +595,14 @@ input[type="range"]::-moz-range-thumb {
 .modal-body { padding: 18px 20px; overflow-y: auto; }
 .modal-foot { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
 
-/* Toast */
+/* Toast — unobtrusive corner pill on desktop, centered above bar on mobile */
 .toast {
-  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%) translateY(16px);
-  background: #0f172a; color: #f8fafc; padding: 9px 15px; border-radius: var(--radius-pill);
+  position: fixed; bottom: 24px; right: 24px; transform: translateY(14px);
+  background: #0f172a; color: #f8fafc; padding: 10px 16px; border-radius: var(--radius-pill);
   font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none; transition: all var(--t); z-index: 250;
-  border: 1px solid #334155; max-width: calc(100vw - 28px); text-align: center;
+  border: 1px solid #334155; max-width: min(360px, calc(100vw - 28px)); text-align: center; box-shadow: var(--shadow-md);
 }
-.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.show { opacity: 1; transform: translateY(0); }
 
 /* Responsive */
 @media (max-width: 1024px) {
@@ -603,6 +611,8 @@ input[type="range"]::-moz-range-thumb {
   .woop-rules { grid-template-columns: 1fr; }
   .report-kpis { grid-template-columns: repeat(2, 1fr); }
   .mobile-bar { display: block; }
+  .toast { right: auto; left: 50%; bottom: 76px; transform: translateX(-50%) translateY(14px); }
+  .toast.show { transform: translateX(-50%) translateY(0); }
 }
 @media (max-width: 720px) {
   .container { padding: 0 14px; }
