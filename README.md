@@ -1,40 +1,48 @@
-# Growseous WOOP Tax Strategist (India Edition — FY 2026–27)
+# Growseous Tax Strategist — Beta 2.0 (FY 2026–27)
 
-A private, 100% client-side tax optimization console modeled on how a top 1% Indian Chartered Accountant advises salaried employees, freelancers, and business owners—legally, ethically, and with **zero data leaving the browser**.
+A free, browser-based Indian income-tax estimation and financial-planning calculator for **FY 2026–27 (Tax Year 2026–27)** under the **Income-tax Act, 2025** and **Income-tax Rules, 2026**.
 
-**Live Demo (GitHub Pages):** https://navyachandra14.github.io/growseous-tax-strategist/
+**Live Site (v1 currently published):** https://navyachandra14.github.io/growseous-tax-strategist/  
+*(Beta 2.0 updates are prepared locally on branch `beta-2.0`; tag `v1-baseline` preserves the original release.)*
 
-## Features
+## What’s New in Beta 2.0
 
-- **Dual-Regime Comparison (FY 2026–27 / Income-tax Act, 2025):**
-  - Default New Regime (**Sec 202** / old 115BAC): ₹0–₹4L Nil, 5% (₹4–8L), 10% (₹8–12L), 15% (₹12–16L), 20% (₹16–20L), 25% (₹20–24L), 30% (>₹24L), ₹75,000 standard deduction (salaried/pensioners only), **Sec 156 (87A)** rebate up to ₹60,000 + marginal relief.
-  - Optional Old Regime: `<60` (₹2.5L), `60–79` (₹3L), `80+` (₹5L), ₹50,000 standard deduction, rebate up to ₹12,500 (≤₹5L).
-  - Exact threshold marginal relief on Surcharge (capped at 25% in New Regime, up to 37% in Old Regime) + 4% Health & Education Cess + binary-search **Break-Even Deduction Gap**.
-- **Module 1 — "The 60-Second Dump":** Profile switcher (`Salaried`, `Freelancer / Biz`, `Salaried + Side`), sample presets, synced range sliders + Indian-formatted (`₹`) number inputs, **8-metro HRA rule** (Income-tax Rules, 2026), Sec 123 (80C), Sec 124(1)/(2) Employer NPS (14% New / 10% Old private / 14% Govt with ₹7.5L combined cap), Sec 124(3) Voluntary NPS (80CCD(1B)), Sec 126 (80D) + preventive checkup & uninsured senior-parent medical expenses, Home Loan Interest, 80E/80G, and Sec 58 (44ADA) vs. itemized Actual Expenses.
-- **Module 2 — "Top 1% Hidden Gems Finder":** Exact before-vs-after rupee savings (incl. surcharge & cess), compliance/proof badges on every card, **Simulate This** toggles, and Rule 136 / legacy Form 10-IEA lock-in reminders.
-- **Module 3 — WOOP Behavioral Engine:** Wish, Outcome, Obstacle multi-select, 3 auto-generated date-stamped If–Then triggers, and a ready-to-send cost-neutral **HR Corporate NPS Email Draft**.
-- **Module 4 — Exportable CA-Grade Strategy & WOOP Card:** Print / Save as PDF (`@media print` A4 layout), Copy Summary, Local JSON Backup, `localStorage` auto-save, and inline **Reset My Data**.
+- **Central Versioned Tax Engine ([`tax-engine.js`](tax-engine.js)) & Docs ([`TAX_RULES.md`](TAX_RULES.md)):**
+  - Separated from UI logic and shared directly with the automated test suite (`tests/run-tests.js`).
+  - Added **Sec 516 statutory rounding** (nearest ₹10 on Total Income and final tax payable).
+  - Added **Residential Status** (`Resident` vs `Non-Resident` — NRIs excluded from Sec 156 rebate and Old Regime senior slabs).
+  - Enforced **Sec 58 presumptive eligibility & caps in the engine** (`44ADA` specified professions u/s 62(4) up to ₹50L / ₹75L digital; `44AD` business 6%/8% up to ₹2Cr / ₹3Cr digital; invalid combinations fall back to Actual Expenses automatically).
+  - Added **Sec 153** (80TTA ₹10k / 80TTB ₹50k), **Sec 127 / 154** (80DD / 80U), **dividends** (15% surcharge cap), and optional **Sec 196/198** equity STCG (20%) & LTCG (12.5% above ₹1.25L).
+- **Quick Mode (default) & Detailed Mode:** Progressive disclosure preserving all values across switches.
+- **8 Isolated Sample Profiles:** Demo state never overwrites personal numbers; visible banner with **Use My Own Numbers** & **Change Sample**.
+- **Strict Current / Selected / Potential States:** Eliminated the v1 fallback where unselected simulations showed potential savings as "After Optimization".
+- **Explore Tax Savings:** Categorized into `AVAILABLE`, `CONDITIONAL`, and `EXPLORE`, showing required outlay, monthly equivalent, cash-flow impact, lock-in, and eligibility.
+- **What-If Playground (`What happens if…?`):** Isolated temporary sandbox with explicit **Apply to My Profile**.
+- **Optional My Tax Action Plan (WOOP):** Dynamic FY dates separating personal reminders from statutory Advance Tax dates + editable **Employer NPS Email Draft**.
+- **My Tax Planning Report:** Print / Save as PDF, Copy Summary, **Download CSV**, **Export/Import JSON** (validated & safe), light/dark theme toggle, opt-in `localStorage` with honest status (`Session only` / `Saved locally`), and **Beta Feedback** modal.
 
-## Zero-Backend Privacy
+## Project Structure
 
-This entire application ships as a single self-contained `index.html` file with zero external scripts, zero analytics, and zero backend calls. All state stays in the visitor's browser via `localStorage`.
+- `index.html` — Semantic HTML5 shell & accessibility landmarks
+- `styles.css` — Light/Dark design system, mobile-first layout, sticky bottom mobile summary, print A4 rules
+- `tax-engine.js` — Versioned `TAX_CONFIG` & pure calculation engine (zero DOM deps)
+- `app.js` — Local-first UI controller, isolated demo/What-If state, report & CSV/JSON exporters
+- `TAX_RULES.md` — Verified rules, section mappings, authoritative sources, unsupported scenarios & v1→2.0 deltas
+- `tests/run-tests.js` — Independent Node.js calculation test suite (`node tests/run-tests.js`)
+- `promo/` — Landscape & vertical launch promo videos, posters, and social copy
 
-## Launch Promo Media
+## Running Tests & Local Preview
 
-- **Landscape (`16:9`, 1920×1080, 22s):** [`promo/growseous-woop-tax-strategist-landscape.mp4`](promo/growseous-woop-tax-strategist-landscape.mp4) ([poster](promo/growseous-woop-tax-strategist-landscape.jpg))
-- **Vertical (`9:16`, 1080×1920, 22s, Reels/Shorts safe-zone verified):** [`promo/growseous-woop-tax-strategist-vertical.mp4`](promo/growseous-woop-tax-strategist-vertical.mp4) ([poster](promo/growseous-woop-tax-strategist-vertical.jpg))
-- **Social Brag Copy (LinkedIn / X / Reels / WhatsApp):** [`promo/brag-posts.md`](promo/brag-posts.md)
-- **Storyboard & Beat Sheet:** [`promo/brag-plan.md`](promo/brag-plan.md)
+```bash
+# Run independent calculation tests (75 assertions)
+node tests/run-tests.js
 
-## Deploying Under `growseous.com`
+# Serve locally for preview (relative paths match GitHub Pages /growseous-tax-strategist/)
+python3 -m http.server 8080
+```
 
-- **Subpath (`growseous.com/tax-strategist`):** Drop `index.html` directly into your site's `tax-strategist/` directory.
-- **Custom Subdomain on GitHub Pages (e.g., `tax.growseous.com`):** Add a `CNAME` record pointing to `navyachandra14.github.io`, then set the custom domain in **Settings → Pages**.
+## Privacy & Disclaimer
 
-## Statutory Disclaimer
+Your calculations run in your browser with zero external requests, zero logins, zero analytics, and zero backend storage. Saving calculations on this device is opt-in (migrates v1 saved data safely).
 
-Calculations reflect FY 2026–27 (Tax Year 2026–27) provisions under the Income-tax Act, 2025 and Income-tax Rules, 2026, with legacy 1961 Act labels shown in brackets for familiarity. This tool is for educational planning only; consult a qualified Chartered Accountant before filing.
-
----
-
-Built by **Growseous**
+Educational estimates only — verify eligibility and applicable law before making financial decisions or filing returns.
