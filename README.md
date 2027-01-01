@@ -34,7 +34,7 @@ A free, browser-based Indian income-tax estimation and financial-planning calcul
 ## Running Tests & Local Preview
 
 ```bash
-# Run independent calculation tests (75 assertions)
+# Run independent calculation tests (77 assertions)
 node tests/run-tests.js
 
 # Serve locally for preview (relative paths match GitHub Pages /growseous-tax-strategist/)
@@ -44,5 +44,9 @@ python3 -m http.server 8080
 ## Privacy & Disclaimer
 
 Your calculations run in your browser with zero external requests, zero logins, zero analytics, and zero backend storage. Saving calculations on this device is opt-in (migrates v1 saved data safely).
+
+- [Privacy Policy](./privacy.html)
+- [Terms of Use & Disclaimer](./terms.html)
+- [Modelled Tax Rules (TAX_RULES.md)](./TAX_RULES.md)
 
 Educational estimates only — verify eligibility and applicable law before making financial decisions or filing returns.

@@ -425,7 +425,7 @@
               <input type="file" id="importFileInput" accept="application/json" class="sr-only">
               <button type="button" class="btn btn-danger btn-sm" id="btnClearStorage">Clear Saved Calculations</button>
             </div>
-            <p class="field-hint" style="margin:10px 0 0;">Your calculations run in your browser. If you enable saving, your information is stored on this device. Nothing is sent to any server.</p>
+            <p class="field-hint" style="margin:10px 0 0;">Your calculations run in your browser. If you enable saving, your information is stored on this device. Nothing is sent to any server. <a href="./privacy.html">Read Privacy Policy</a></p>
           </div>
         </details>
       </div>
@@ -746,7 +746,10 @@
             <div id="repWoopWrap" style="font-size:12.5px;color:var(--text-2);"></div>
           </div>
         </div>
-        <div class="report-foot" id="repDisclaimer"></div>
+        <div class="report-foot">
+          <span class="no-print" id="repDisclaimerScreen"></span>
+          <span class="print-only" id="repDisclaimer"></span>
+        </div>
       </article>
     </section>
   </main>
@@ -755,10 +758,15 @@
   <footer class="site-footer">
     <div class="container">
       <p class="footer-disclaimer" id="footerDisclaimer"></p>
-      <div style="font-size:12px;color:var(--text-subtle);display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;">
-        <span>Built by <strong>Growseous</strong></span>
-        <a href="./TAX_RULES.md" target="_blank" rel="noopener">Verified Tax Rules (TAX_RULES.md)</a>
-        <a href="https://github.com/Navyachandra14/growseous-tax-strategist" target="_blank" rel="noopener">Source on GitHub</a>
+      <div class="footer-meta">
+        <div class="footer-links">
+          <span>&copy; 2027 <strong>Growseous</strong></span>
+          <a href="./privacy.html">Privacy Policy</a>
+          <a href="./terms.html">Terms &amp; Disclaimer</a>
+          <a href="./TAX_RULES.md">Tax Rules</a>
+          <a href="https://github.com/Navyachandra14/growseous-tax-strategist" target="_blank" rel="noopener">Source on GitHub</a>
+        </div>
+        <span>No tracking cookies &middot; Calculations run in your browser</span>
       </div>
     </div>
   </footer>
@@ -800,7 +808,7 @@
         <button type="button" class="btn btn-ghost btn-sm" id="btnCloseFB" aria-label="Close modal">&times;</button>
       </div>
       <div class="modal-body">
-        <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Feedback never includes your financial values, saved profiles, or personal data automatically.</p>
+        <p style="margin:0 0 12px;font-size:13px;color:var(--text-muted);">Feedback never includes your financial values, saved profiles, or personal data automatically. If you choose <em>Open GitHub Issue</em>, anything you post there is public on GitHub. <a href="./privacy.html">Privacy Policy</a></p>
         <div class="field">
           <label class="field-label" for="fbCategory">Category</label>
           <select id="fbCategory" class="select-input">

@@ -866,6 +866,10 @@
       (state.woop.wish || state.woop.outcome ? `<strong>Wish:</strong> ${esc(state.woop.wish || '—')} &nbsp;·&nbsp; <strong>Outcome:</strong> ${esc(state.woop.outcome || '—')}<br>` : '') +
       rules.map((r, i) => `<div><strong>${i + 1}. [${esc(r.kind)} · ${esc(r.date)}]</strong> ${esc(r.text)}</div>`).join('');
 
+    const screenStamp = document.getElementById('repDisclaimerScreen');
+    if (screenStamp) {
+      screenStamp.textContent = `Illustrative estimate generated locally on ${new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })} • Not professional tax advice. See the full disclaimer in the footer below.`;
+    }
     document.getElementById('repDisclaimer').textContent = FULL_DISCLAIMER;
     document.getElementById('footerDisclaimer').textContent = FULL_DISCLAIMER;
   }
@@ -1216,7 +1220,11 @@
       } catch (err) { setStorageChip('warn', 'Session only'); }
     });
     document.getElementById('btnClearStorage').addEventListener('click', () => {
-      try { localStorage.removeItem(STORAGE_KEY_V2); localStorage.removeItem(STORAGE_KEY_V1); } catch (e) {}
+      try {
+        localStorage.removeItem(STORAGE_KEY_V2);
+        localStorage.removeItem(STORAGE_KEY_V1);
+        localStorage.removeItem(OPT_IN_KEY);
+      } catch (e) {}
       saveOptIn = false; activeSampleKey = null;
       personalState = clone(DEFAULT_USER_STATE); state = personalState;
       setStorageChip('session', 'Session only');
